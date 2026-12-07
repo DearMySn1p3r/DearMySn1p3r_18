@@ -1574,11 +1574,10 @@ class GifWriter{
 
 // ── Prompts (copyable) ───────────────────────────────────
 const PROMPTS=[
-  {title:'K POP Ver · Suit', blocks:[
-    ['배경+구도', 'idol concert stage, colorful stage lights, spotlight, glow sticks in audience, cheering crowd, confetti, lens flare, sparkles, upper body, heart hands, dutch angle, dynamic angle,'],
-    ['의상 (Black Ver)', '2::black suit::, fitted jacket, white dress shirt, black tie, shoulder harness, double belt with metal rings, chain belt, black leather gloves, layered necklaces, 2::headset microphone::,'],
-    ['의상 (White Ver)', '2::white suit::, fitted jacket, black dress shirt, white tie, shoulder harness, double belt with metal rings, chain belt, white leather gloves, layered necklaces, 2::headset microphone::,'],
-    ['표정', 'smile, wink, ;),'],
+  {title:'K POP Ver · Stage', combos:[['남캐 복사',[0,1]],['여캐 복사',[0,2]]], blocks:[
+    ['배경+구도', '2::kpop concert stage::, LED screen, stage lights, spotlights, light beams, lightsticks in crowd, confetti, sparkles, haze, pink and purple lighting, 2::performing on stage::, dancing, headset microphone, one hand reaching toward viewer, dynamic pose, looking at viewer, cowboy shot, from below,'],
+    ['의상 (남캐 Ver)', '2::kpop idol stage outfit::, white tailored blazer, buttoned blazer, buckle straps on sleeves, black long sleeve turtleneck, high collar, black slim trousers, thin black belt, silver buckle, black leather gloves, black ankle boots, silver hoop earrings, in-ear monitor,'],
+    ['의상 (여캐 Ver)', '2::kpop idol stage outfit::, white tailored cropped blazer, buckle straps on sleeves, black tube top, white pleated mini skirt, sheer black panel, thin black belt, silver buckle, black fingerless gloves, white knee-high boots, silver hoop earrings, black choker, in-ear monitor,'],
   ]},
   {title:'J POP Ver · Pastel', blocks:[
     ['배경+구도', 'idol concert stage, colorful stage lights, spotlight, confetti, glowing light effects, sparkles, lens flare, upper body, dynamic angle, holding microphone, singing, one hand raised, dynamic pose,'],
@@ -1611,11 +1610,17 @@ async function copyText(text,btn){
     const head=document.createElement('div'); head.className='p-head';
     const title=document.createElement('div'); title.className='sec-title'; title.textContent=sec.title;
     head.appendChild(title);
-    if(sec.blocks.length>1){
-      const all=document.createElement('button'); all.className='copy-btn'; all.textContent='전체 복사';
-      const joined=sec.blocks.map(([l,tx])=>`[ ${l} ]\n${tx}`).join('\n\n');
-      all.addEventListener('click',()=>copyText(joined,all));
-      head.appendChild(all);
+    // labels are never copied; blocks are joined into a single line
+    const oneLine=ids=>ids.map(i=>sec.blocks[i][1].trim()).join(' ');
+    const combos=sec.combos || (sec.blocks.length>1 ? [['전체 복사',sec.blocks.map((_,i)=>i)]] : []);
+    if(combos.length){
+      const box=document.createElement('div'); box.style.cssText='display:flex;gap:6px';
+      combos.forEach(([label,ids])=>{
+        const b=document.createElement('button'); b.className='copy-btn'; b.textContent=label;
+        b.addEventListener('click',()=>copyText(oneLine(ids),b));
+        box.appendChild(b);
+      });
+      head.appendChild(box);
     }
     el.appendChild(head);
     sec.blocks.forEach(([label,text])=>{
